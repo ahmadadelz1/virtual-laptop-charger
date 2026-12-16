@@ -94,6 +94,8 @@ One line in **PowerShell** downloads the latest installer, verifies its SHA-256,
 irm https://raw.githubusercontent.com/ahmadadelz1/fake-charger/main/install.ps1 | iex
 ```
 
+The script is short and has no hidden behavior — it only reads `version.json`, downloads the installer, checks its SHA-256, and runs it. You can read it before running: [`install.ps1`](install.ps1).
+
 Options (download the script first, then run with a flag): `-Silent` installs without clicking through, `-NoRun` only downloads and verifies.
 
 ```powershell
