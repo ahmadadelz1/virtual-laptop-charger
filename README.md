@@ -57,7 +57,7 @@ Click **Themes** to switch the entire look, saved between sessions:
 
 ## 📦 Install
 
-1. Download the latest **`FakeChargerSetup-vX.Y.zip`** from [Releases](../../releases).
+1. Download the latest **[`FakeChargerSetup` installer`](dist/)** (the `.zip`) from the `dist` folder.
 2. Unzip it, run the installer, accept the admin prompt, click **Install → Finish**.
 3. If SmartScreen appears: **More info → Run anyway** (it's unsigned, not malware). If antivirus warns, allow it — it flags us only because we load a small helper into other apps, which is literally how the trick works.
 
