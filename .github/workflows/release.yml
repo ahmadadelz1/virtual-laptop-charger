@@ -1,0 +1,30 @@
+name: Release
+on:
+  push:
+    tags:
+      - 'v*'
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish release with installer from dist/
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Fake Charger ${{ github.ref_name }}
+          tag_name: ${{ github.ref_name }}
+          body: |
+            **Fake Charger ${{ github.ref_name }}** — make Windows apps believe the charger is plugged in.
+
+            **Install:** download the `.zip` below, unzip, run the installer, accept the admin prompt, Install → Finish.
+            If SmartScreen appears: **More info → Run anyway** (unsigned app, not malware).
+
+            The `.exe` is also attached and is what the in-app auto-updater downloads (verified by SHA-256).
+
+            Developed by Dr Ahmad Adel.
+          files: |
+            dist/FakeChargerSetup-*.zip
+            dist/FakeChargerSetup-*.exe
+          fail_on_unmatched_files: true
