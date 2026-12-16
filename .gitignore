@@ -1,0 +1,5 @@
+# build output
+/out/
+*.o
+*.obj
+*.res
