@@ -14,8 +14,8 @@
 using namespace Gdiplus;
 
 #define APP_TITLE   L"Virtual Laptop Charger"
-#define APP_VER     L"v6.4"
-#define APP_VERNUM  60400               // 6.0.0  -> major*10000+minor*100+patch
+#define APP_VER     L"v6.5"
+#define APP_VERNUM  60500               // 6.0.0  -> major*10000+minor*100+patch
 #define CREDIT_TEXT L"Developed by Dr Ahmad Adel"
 #define CREDIT_URL  L"https://www.facebook.com/AhmadAdelZ1/"
 #define WA_PHONE    L"201000225717"
@@ -282,6 +282,23 @@ static const wchar_t *STR[NLANG][NSTR] = {
   L"\uB2E4\uC6B4\uB85C\uB4DC\uD55C \uD30C\uC77C\uC774 \uBCF4\uC548 \uAC80\uC0AC\uB97C \uD1B5\uACFC\uD558\uC9C0 \uBABB\uD574 \uC0AD\uC81C\uB418\uC5C8\uC2B5\uB2C8\uB2E4.",L"\uACF5\uC720 \uC0C1\uD0DC\uB97C \uB9CC\uB4E4 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4.",
   L"\uD6C4\uD06C\uB97C \uC124\uCE58\uD560 \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. \uAD00\uB9AC\uC790 \uAD8C\uD55C\uC73C\uB85C \uC2E4\uD589\uD558\uC138\uC694.",L"\uC548\uB155\uD558\uC138\uC694, Virtual Laptop Charger \uC571\uC5D0 \uB300\uD55C \uB3C4\uC6C0\uC774 \uD544\uC694\uD569\uB2C8\uB2E4" },
 };
+static const wchar_t *PERFLABEL[NLANG] = {
+  L"Best performance while on",
+  L"\u0623\u0639\u0644\u0649 \u0623\u062f\u0627\u0621 \u0648\u0647\u0648 \u0634\u063a\u0651\u0627\u0644",
+  L"\u0623\u0641\u0636\u0644 \u0623\u062f\u0627\u0621 \u0623\u062b\u0646\u0627\u0621 \u0627\u0644\u062a\u0634\u063a\u064a\u0644",
+  L"M\u00e1ximo rendimiento al activarse",
+  L"Performances maximales si activ\u00e9",
+  L"H\u00f6chstleistung wenn aktiv",
+  L"Melhor desempenho quando ativo",
+  L"\u041c\u0430\u043a\u0441. \u043f\u0440\u043e\u0438\u0437\u0432\u043e\u0434\u0438\u0442\u0435\u043b\u044c\u043d\u043e\u0441\u0442\u044c, \u043a\u043e\u0433\u0434\u0430 \u0432\u043a\u043b.",
+  L"A\u00e7\u0131kken en y\u00fcksek performans",
+  L"\u5f00\u542f\u65f6\u4f7f\u7528\u6700\u4f73\u6027\u80fd",
+  L"\u30aa\u30f3\u6642\u306f\u6700\u9ad8\u30d1\u30d5\u30a9\u30fc\u30de\u30f3\u30b9",
+  L"\u091a\u093e\u0932\u0942 \u0939\u094b\u0928\u0947 \u092a\u0930 \u0938\u0930\u094d\u0935\u094b\u0924\u094d\u0924\u092e \u092a\u094d\u0930\u0926\u0930\u094d\u0936\u0928",
+  L"Prestazioni massime quando attivo",
+  L"Performa terbaik saat aktif",
+  L"\ucf1c\uc838 \uc788\uc744 \ub54c \ucd5c\uace0 \uc131\ub2a5",
+};
 static int g_lang = 0; static bool g_rtl = false;
 #define T(i) (STR[g_lang][i])
 
@@ -294,8 +311,9 @@ static HICON   icoOn, icoOff;
 static wchar_t g_dir[MAX_PATH], g_ini[MAX_PATH];
 static NOTIFYICONDATAW nid;
 static int    g_dpi = 96, g_theme = 0;
+static int    g_perfOpt = 1;   // "Best performance" option (default ON), saved to INI
 static ULONG_PTR g_gdip;
-static RECT   rcToggle, rcThemes, rcLang, rcUpdate, rcSupport, rcCredit, rcClose;
+static RECT   rcToggle, rcThemes, rcLang, rcUpdate, rcSupport, rcPerf, rcCredit, rcClose;
 static int    g_press = 0;
 typedef BOOL (*FcInstall_t)(void);
 typedef void (*FcRemove_t)(void);
@@ -364,6 +382,8 @@ static void perf_restore(void){
         if(pp){ PSetOverlay_t ss=(PSetOverlay_t)GetProcAddress(pp,"PowerSetActiveOverlayScheme"); if(ss) ss(g_prevOverlay); } }
     g_perfActive=FALSE;
 }
+// active only when the fake is ON and the option is enabled
+static void perf_sync(void){ if(g_state && g_state->enabled && g_perfOpt) perf_on(); else perf_restore(); }
 
 // ---------- OTA updater ----------
 static int parse_ver(const wchar_t*s){ int a=0,b=0,c=0; while(*s&&(*s<L'0'||*s>L'9'))s++; swscanf(s,L"%d.%d.%d",&a,&b,&c); return a*10000+b*100+c; }
@@ -420,7 +440,7 @@ static void check_updates(BOOL manual){
 static DWORD WINAPI update_thread(LPVOID p){ check_updates((BOOL)(UINT_PTR)p); return 0; }
 
 // ---------- rendering ----------
-static const int PAD=20, PW=384, PH=348, ROWH=30;
+static const int PAD=20, PW=384, PH=376, ROWH=30;
 static void roundRect(GraphicsPath&p,Rect r,int d){ p.Reset(); if(d<1){p.AddRectangle(r);p.CloseFigure();return;}
     if(d>r.Width)d=r.Width; if(d>r.Height)d=r.Height;
     p.AddArc(r.X,r.Y,d,d,180,90); p.AddArc(r.X+r.Width-d,r.Y,d,d,270,90);
@@ -505,8 +525,19 @@ static void render(void){
         wsprintfW(rb,T(S_REAL),ps.ACLineStatus==1?T(S_AC):T(S_BAT),ps.BatteryLifePercent==255?0:ps.BatteryLifePercent);
         text(g,rb,fSmall,t.textReal,cx,sy+S(42),cw,StringAlignmentNear);
 
+        // "Best performance" option checkbox
+        int cy=S(PAD)+S(172), bs=S(16);
+        int bx = g_rtl ? (cx+cw-bs) : cx;
+        rcPerf={cx,cy-S(3),cx+cw,cy+bs+S(5)};
+        { GraphicsPath cbp; roundRect(cbp,Rect(bx,cy,bs,bs),S(3));
+          if(g_perfOpt){ SolidBrush fb(t.btnTop); g.FillPath(&fb,&cbp); }
+          Pen cpe(((Color)t.btnBorder).GetA()>0?t.btnBorder:t.textMuted, t.hardShadow?2.2f:1.2f); g.DrawPath(&cpe,&cbp);
+          if(g_perfOpt) center(g,L"✓",fBtn,t.btnText,Rect(bx,cy-S(1),bs,bs));
+          int lx = g_rtl ? cx : (cx+bs+S(8));
+          text(g,PERFLABEL[g_lang],fBody,t.textMain,lx,cy-S(1),cw-bs-S(8),StringAlignmentNear); }
+
         // buttons: row1 [Themes][Language], row2 [Check for updates], row3 [Request feature or assistance]
-        int r1=S(PAD)+S(176), bh=S(30), gap=S(10), bw=(cw-gap)/2;
+        int r1=S(PAD)+S(204), bh=S(30), gap=S(10), bw=(cw-gap)/2;
         rcThemes={cx,r1,cx+bw,r1+bh}; rcLang={cx+bw+gap,r1,cx+cw,r1+bh};
         draw_button(g,t,Rect(cx,r1,bw,bh),T(S_THEMES),fBtn);
         draw_button(g,t,Rect(cx+bw+gap,r1,bw,bh),T(S_LANG),fBtn);
@@ -529,8 +560,10 @@ static void render(void){
 static void place_window(int x,int y){ SetWindowPos(hMain,HWND_TOPMOST,x,y,S(PW+2*PAD),S(PH+2*PAD),SWP_NOACTIVATE); }
 static void show_window(BOOL s){ ShowWindow(hMain,s?SW_SHOW:SW_HIDE); if(s){ SetForegroundWindow(hMain); render(); } }
 static void do_toggle(void){ InterlockedExchange(&g_state->enabled,!g_state->enabled);
-    if(g_state->enabled) perf_on(); else perf_restore();
+    perf_sync();
     WritePrivateProfileStringW(L"App",L"Enabled",g_state->enabled?L"1":L"0",g_ini); render(); tray_update(); }
+static void toggle_perf_opt(void){ g_perfOpt=!g_perfOpt;
+    WritePrivateProfileStringW(L"App",L"Perf",g_perfOpt?L"1":L"0",g_ini); perf_sync(); render(); }
 static void do_quit(void){ InterlockedExchange(&g_state->enabled,0); DestroyWindow(hMain); }
 static void set_theme(int i){ g_theme=(i%NTHEMES+NTHEMES)%NTHEMES; wchar_t n[8]; wsprintfW(n,L"%d",g_theme);
     WritePrivateProfileStringW(L"App",L"Theme",n,g_ini); render(); }
@@ -577,7 +610,7 @@ static void tray_menu(void){
 }
 static int hit(POINT p){ if(PtInRect(&rcClose,p))return 7; if(PtInRect(&rcToggle,p))return 1;
     if(PtInRect(&rcThemes,p))return 2; if(PtInRect(&rcLang,p))return 3; if(PtInRect(&rcUpdate,p))return 4;
-    if(PtInRect(&rcSupport,p))return 5; if(PtInRect(&rcCredit,p))return 6; return 0; }
+    if(PtInRect(&rcSupport,p))return 5; if(PtInRect(&rcCredit,p))return 6; if(PtInRect(&rcPerf,p))return 8; return 0; }
 
 static LRESULT CALLBACK WndProc(HWND h,UINT m,WPARAM w,LPARAM l){
     switch(m){
@@ -591,7 +624,8 @@ static LRESULT CALLBACK WndProc(HWND h,UINT m,WPARAM w,LPARAM l){
             case 4: CreateThread(NULL,0,update_thread,(LPVOID)(UINT_PTR)TRUE,0,NULL); break;
             case 5: open_whatsapp(); break;
             case 6: ShellExecuteW(NULL,L"open",CREDIT_URL,NULL,NULL,SW_SHOWNORMAL); break;
-            case 7: show_window(FALSE); break; } }
+            case 7: show_window(FALSE); break;
+            case 8: toggle_perf_opt(); break; } }
         g_press=0; return 0; }
     case WM_SETCURSOR:{ POINT p; GetCursorPos(&p); ScreenToClient(h,&p); SetCursor(LoadCursorW(NULL,hit(p)?IDC_HAND:IDC_ARROW)); return TRUE; }
     case WM_TRAY: if(LOWORD(l)==WM_LBUTTONUP||LOWORD(l)==WM_LBUTTONDBLCLK) show_window(TRUE); else if(LOWORD(l)==WM_RBUTTONUP) tray_menu(); return 0;
@@ -614,7 +648,8 @@ int WINAPI wWinMain(HINSTANCE hi,HINSTANCE p,LPWSTR cmd,int show){
     g_lang=GetPrivateProfileIntW(L"App",L"Lang",0,g_ini); if(g_lang<0||g_lang>=NLANG)g_lang=0; g_rtl=LANG_RTL[g_lang];
     g_state=create_state(); if(!g_state){ MessageBoxW(NULL,T(S_ESTATE),APP_TITLE,MBF(MB_ICONERROR)); return 1; }
     g_state->enabled=1;                       // always start ON (global)
-    perf_on();                                // starts ON -> switch to Best performance now
+    g_perfOpt=GetPrivateProfileIntW(L"App",L"Perf",1,g_ini)?1:0;
+    perf_sync();                              // apply Best performance if enabled
     g_theme=GetPrivateProfileIntW(L"App",L"Theme",0,g_ini); if(g_theme<0||g_theme>=NTHEMES)g_theme=0;
 
     wchar_t dll[MAX_PATH]; wsprintfW(dll,L"%s\\VirtualLaptopChargerHook64.dll",g_dir); g_dll=LoadLibraryW(dll); BOOL ok64=FALSE;

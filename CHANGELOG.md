@@ -1,7 +1,14 @@
 Virtual Laptop Charger - changelog
 ==================================
 
-v6.4  (2026-12-16)  - current
+v6.5  (2026-12-16)  - current
+  - "Best performance" is now an optional checkbox in the window (ON by default, saved). When
+    ticked, Windows switches to High Performance while the fake is ON and restores your previous
+    plan when you untick it, turn the fake off, or quit. Untick to leave your power plan alone.
+  - The installer and uninstaller are now fully translated into all 15 app languages (Arabic
+    shown right-to-left), selected automatically from your Windows display language.
+
+v6.4  (2026-12-16)
   - Full disassociation from the scanner: the app now installs into its OWN folder
     (C:\Program Files\Virtual Laptop Charger), not the scanner's 3dscanner folder. Upgrading
     from v6.2/v6.3 migrates it out of 3dscanner, keeps your settings, and leaves the scanner's
