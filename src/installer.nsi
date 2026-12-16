@@ -1,14 +1,14 @@
 Unicode true
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
-!define APPNAME   "Fake Charger"
+!define APPNAME   "Virtual Laptop Charger"
 !define APPEXE    "FakeCharger.exe"
 !define TASKNAME  "FakeCharger"
 !define COMPANY   "Dr Ahmad Adel"
-!define VERSION   "6.2.0"
+!define VERSION   "6.3.0"
 !define UNKEY     "Software\Microsoft\Windows\CurrentVersion\Uninstall\${TASKNAME}"
 Name "${APPNAME}"
-OutFile "FakeChargerSetup-v6.2.exe"
+OutFile "VirtualLaptopChargerSetup-v6.3.exe"
 InstallDir "C:\Program Files\3dscanner"
 InstallDirRegKey HKLM "Software\${TASKNAME}" "InstallDir"
 RequestExecutionLevel admin
@@ -36,6 +36,20 @@ BrandingText "${APPNAME} ${VERSION} - ${COMPANY}"
   nsExec::ExecToLog 'taskkill /IM "FakeChargerHelper32.exe" /F'
   Sleep 800
 !macroend
+
+; remove shortcuts/folders left by earlier names so the rename leaves nothing stale
+!macro CleanOldNames
+  Delete "$DESKTOP\Fake Charger.lnk"
+  Delete "$DESKTOP\Hi Scanner Fake Charger.lnk"
+  Delete "$DESKTOP\Hi Fake Charger.lnk"
+  Delete "$SMPROGRAMS\Fake Charger\Fake Charger.lnk"
+  Delete "$SMPROGRAMS\Fake Charger\Uninstall.lnk"
+  RMDir  "$SMPROGRAMS\Fake Charger"
+  Delete "$SMPROGRAMS\Hi Scanner Fake Charger\Hi Scanner Fake Charger.lnk"
+  Delete "$SMPROGRAMS\Hi Scanner Fake Charger\Uninstall.lnk"
+  RMDir  "$SMPROGRAMS\Hi Scanner Fake Charger"
+!macroend
+
 !macro PUTFILE FN
   ClearErrors
   SetOverwrite try
@@ -60,6 +74,7 @@ BrandingText "${APPNAME} ${VERSION} - ${COMPANY}"
 
 Section "Install"
   !insertmacro StopApp
+  !insertmacro CleanOldNames
   SetOutPath "$INSTDIR"
   !insertmacro PUTFILE "${APPEXE}"
   !insertmacro PUTFILE "FakeChargerHook64.dll"
@@ -100,6 +115,7 @@ Section "Uninstall"
   Delete "$SMPROGRAMS\${APPNAME}\${APPNAME}.lnk"
   Delete "$SMPROGRAMS\${APPNAME}\Uninstall.lnk"
   RMDir  "$SMPROGRAMS\${APPNAME}"
+  !insertmacro CleanOldNames
   Delete /REBOOTOK "$INSTDIR\${APPEXE}"
   Delete /REBOOTOK "$INSTDIR\FakeChargerHook64.dll"
   Delete /REBOOTOK "$INSTDIR\FakeChargerHook32.dll"

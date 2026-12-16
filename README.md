@@ -1,12 +1,12 @@
-# ⚡ Fake Charger
+# ⚡ Virtual Laptop Charger
 
 **Make Windows apps believe the laptop charger is plugged in — so the app that refuses to run on battery finally shuts up and works.**
 
-Portable one-click installer · system-wide but safe · switchable themes · WhatsApp support · over-the-air auto-updates.
+Portable one-click installer · system-wide but safe · switchable themes · 15 languages · WhatsApp support · over-the-air auto-updates.
 
 *Developed by **Dr Ahmad Adel*** · [Facebook](https://www.facebook.com/AhmadAdelZ1/)
 
-![Fake Charger themes](assets/themes.png)
+![Virtual Laptop Charger themes](assets/themes.png)
 
 ---
 
@@ -43,6 +43,12 @@ Renamed to just **Fake Charger**, global-but-safe (it now skips Explorer and sys
 **v6.1 — "Ship it to the world."**
 This repository. Updates now fly straight from here to the app, over the air. 🛰️
 
+**v6.2 — "Four is plenty."**
+Trimmed the theme buffet down to four sharp looks: **Flat** (default), **Neubrutalism**, **Brutalist**, **Material**.
+
+**v6.3 — "Now say it in my language."**
+Added a **Language** button with 15 languages. English is the default, and — because the good doctor asked — **Arabic comes second, twice**: عربي مصري (Egyptian) and عربي فصحى (Modern Standard), both properly right-to-left, with a font that actually draws the letters. Then a world tour: Spanish, French, German, Portuguese, Russian, Turkish, Chinese, Japanese, Hindi, Italian, Indonesian, Korean. Every word in the app is translated — buttons, tray, dialogs, even the WhatsApp greeting. (Along the way we discovered that `\x00E7` quietly eats the next letter if it happens to be a hex digit, which is how "gerçek" briefly became gibberish. We switched every escape to the well-behaved `ç` kind. The app no longer speaks in tongues unless you ask it to.) And the whole thing was renamed to **Virtual Laptop Charger** — same internals, so your v6.2 install just upgrades in place.
+
 ## 🧰 What it does
 
 - Flips one switch and **every normal app** reads AC power as *connected*.
@@ -55,9 +61,17 @@ Click **Themes** to switch the entire look, saved between sessions:
 
 **Flat** (default) · **Neubrutalism** · **Brutalist** · **Material**
 
+## 🌍 Languages
+
+Click **Language** to switch the whole interface, saved between sessions. English is the default; Arabic is second, in two forms:
+
+**English** · **عربي مصري** (Egyptian Arabic) · **عربي فصحى** (Modern Standard Arabic) · Español · Français · Deutsch · Português · Русский · Türkçe · 中文 · 日本語 · हिन्दी · Italiano · Bahasa Indonesia · 한국어
+
+Arabic is laid out right-to-left, and the WhatsApp support message is sent in your chosen language.
+
 ## 📦 Install
 
-1. Download the latest **[`FakeChargerSetup` installer`](../../releases/latest)** (the `.zip`) from the **Releases** page.
+1. Download the latest **[installer](../../releases/latest)** from the **[Releases](../../releases)** page (grab the `.zip`).
 2. Unzip it, run the installer, accept the admin prompt, click **Install → Finish**.
 3. If SmartScreen appears: **More info → Run anyway** (it's unsigned, not malware). If antivirus warns, allow it — it flags us only because we load a small helper into other apps, which is literally how the trick works.
 
@@ -74,7 +88,7 @@ The **Request feature or assistance** button opens a WhatsApp chat with Dr Ahmad
 ## ⚠️ Honest limits
 
 - The **taskbar battery icon won't change** — that's drawn by the kernel battery driver, and we *deliberately* leave the Windows shell alone. Apps read the normal power APIs, which we handle.
-- It can't affect Windows **services**, **protected processes** (some AV / anti-cheat), or an **elevated** app unless Fake Charger is elevated too.
+- It can't affect Windows **services**, **protected processes** (some AV / anti-cheat), or an **elevated** app unless Virtual Laptop Charger is elevated too.
 - The laptop is **genuinely on battery**, so Windows may throttle the CPU/USB — often the real reason a scanner wants the charger. Set Windows power mode to **Best performance** for long jobs.
 - Turning it off makes open apps see the real state immediately; a tiny helper stays loaded (doing nothing) until those apps restart. **Explorer is never touched**, so quitting is clean.
 

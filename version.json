@@ -1,7 +1,7 @@
 {
-  "version": "6.2.0",
-  "name": "Fake Charger v6.2",
-  "url": "https://raw.githubusercontent.com/ahmadadelz1/fake-charger/main/dist/FakeChargerSetup-v6.2.exe",
-  "sha256": "1322c79fa7ad6e8f501dc68e35f17942bfb7c8ee2f0100c054791fb85c2aba8b",
-  "notes": "Themes trimmed to four: Flat (default), Neubrutalism, Brutalist, Material."
+  "version": "6.3.0",
+  "name": "Virtual Laptop Charger",
+  "url": "https://raw.githubusercontent.com/ahmadadelz1/fake-charger/main/dist/VirtualLaptopChargerSetup-v6.3.exe",
+  "sha256": "a9acc147450f23cb79b01ec3b343a62adc4275a97f1bbb5266d2664e66f9d29e",
+  "notes": "Adds a Language button (English default; Arabic Egyptian + MSA, both RTL; plus 12 more). Renamed to Virtual Laptop Charger. Upgrades v6.2 in place."
 }
