@@ -86,6 +86,26 @@ Arabic is laid out right-to-left, and the WhatsApp support message is sent in yo
 
 It installs into its own folder (`C:\Program Files\Virtual Laptop Charger`), adds a Desktop shortcut and a Start-menu entry, starts with Windows, and sits in the tray. Installing over an older *Fake Charger* build migrates it out of the scanner's folder and keeps your settings.
 
+### Install from the terminal
+
+One line in **PowerShell** downloads the latest installer, verifies its SHA-256, and runs it:
+
+```powershell
+irm https://raw.githubusercontent.com/ahmadadelz1/fake-charger/main/install.ps1 | iex
+```
+
+Options (download the script first, then run with a flag): `-Silent` installs without clicking through, `-NoRun` only downloads and verifies.
+
+```powershell
+irm https://raw.githubusercontent.com/ahmadadelz1/fake-charger/main/install.ps1 -OutFile install.ps1; .\install.ps1 -Silent
+```
+
+From **cmd** you can do the same via PowerShell:
+
+```bat
+powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/ahmadadelz1/fake-charger/main/install.ps1 | iex"
+```
+
 > **SmartScreen / antivirus:** the app isn't code-signed, so Windows may show *"Windows protected your PC"* → **More info → Run anyway**, and antivirus may warn (it loads a small helper into other apps — that's how the system-wide trick works). To clear these for good, the installer can be **code-signed** with an OV/EV certificate (DigiCert, Sectigo, SSL.com); an **EV** cert clears SmartScreen reputation immediately.
 
 ## 🔄 Auto-updates
