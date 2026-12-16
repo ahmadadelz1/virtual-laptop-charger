@@ -1,7 +1,16 @@
 Virtual Laptop Charger - changelog
 ==================================
 
-v6.5  (2026-12-16)  - current
+v6.6  (2026-12-16)  - current
+  - Updates now check in the background at every launch and download silently (SHA-256
+    verified). A ready update installs by itself the next time you open the app; a small tray
+    note says "Update downloaded". No prompts, and it fails quietly when you're offline.
+    The "Check for updates" button still works instantly on demand.
+  - Removed the "Power reads handled" counter from the window.
+  - Bigger, clearer text: larger status and "Real power" lines, with higher-contrast grey
+    text on every theme. Layout stays DPI-safe and fits the longer translations, Arabic included.
+
+v6.5  (2026-12-16)
   - "Best performance" is now an optional checkbox in the window (ON by default, saved). When
     ticked, Windows switches to High Performance while the fake is ON and restores your previous
     plan when you untick it, turn the fake off, or quit. Untick to leave your power plan alone.

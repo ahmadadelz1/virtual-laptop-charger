@@ -52,6 +52,12 @@ Added a **Language** button with 15 languages. English is the default, and — b
 **v6.4 — "Out of the scanner's house, and faster."**
 Turns out "renamed" wasn't enough: the app was still living in `C:\Program Files\3dscanner` and its files were still called `FakeCharger.*`. So v6.4 **moves out** — it installs into its own `C:\Program Files\Virtual Laptop Charger`, renames every file to `VirtualLaptopCharger.*`, and when it upgrades an old install it carries your settings across, cleans up its old files, and leaves the scanner's own files exactly where they were. It also learned a new trick: while the fake is ON it flips Windows to **Best performance** (and puts it back when you turn it off or quit), so a long scan on battery doesn't get throttled. And it fakes **only** the plugged-in state now — never your real battery percentage.
 
+**v6.5 — "Your call, and in your words."**
+Best performance became an **optional checkbox** (on by default, and it puts your old power plan back the moment you untick it). And since the app spoke fifteen languages but the *installer* still only spoke English, v6.5 taught the setup and uninstall screens all fifteen too — Arabic right-to-left — picking the language straight from your Windows settings.
+
+**v6.6 — "Quietly keeping itself fresh."**
+Updates now happen without you lifting a finger: at every launch the app checks the repo in the background, downloads a newer installer silently, checks its SHA-256, and tucks it away. The next time you open the app it installs itself and reopens — a little tray note is the only hint. Offline? It just shrugs and carries on. We also threw out the "power reads handled" counter nobody needed, and made the text **bigger and easier to read**, with proper contrast on every theme.
+
 ## 🧰 What it does
 
 - Flips one switch and **every normal app** reads AC power as *connected*.

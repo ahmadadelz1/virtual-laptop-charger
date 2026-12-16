@@ -1,7 +1,7 @@
 {
-  "version": "6.5.0",
+  "version": "6.6.0",
   "name": "Virtual Laptop Charger",
-  "url": "https://raw.githubusercontent.com/ahmadadelz1/fake-charger/main/dist/VirtualLaptopChargerSetup-v6.5.exe",
-  "sha256": "5ab4a91a5e2557d16c67b7c22cb90200ac1224ad0f93fb0bb624d88f2b724925",
-  "notes": "Best performance is now an optional checkbox (ON by default, saved). Installer and uninstaller are fully translated into all 15 languages, auto-selected by the Windows language."
+  "url": "https://raw.githubusercontent.com/ahmadadelz1/fake-charger/main/dist/VirtualLaptopChargerSetup-v6.6.exe",
+  "sha256": "c41a8da8daadc8727321c00d49ddbf463c1d47b9c97f35e06c34aea9cab27803",
+  "notes": "Updates now check in the background at every launch and download silently (SHA-256 verified); a ready update installs itself next time you open the app. Removed the power-reads counter. Bigger, higher-contrast text on every theme, DPI-safe and fitting all translations."
 }

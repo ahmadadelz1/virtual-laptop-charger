@@ -14,8 +14,8 @@
 using namespace Gdiplus;
 
 #define APP_TITLE   L"Virtual Laptop Charger"
-#define APP_VER     L"v6.5"
-#define APP_VERNUM  60500               // 6.0.0  -> major*10000+minor*100+patch
+#define APP_VER     L"v6.6"
+#define APP_VERNUM  60600               // 6.0.0  -> major*10000+minor*100+patch
 #define CREDIT_TEXT L"Developed by Dr Ahmad Adel"
 #define CREDIT_URL  L"https://www.facebook.com/AhmadAdelZ1/"
 #define WA_PHONE    L"201000225717"
@@ -49,28 +49,28 @@ static const Theme THEMES[] = {
     Color(255,45,52,54), Color(255,45,52,54), Color(0,0,0,0),0.0f,4, 0,false,0,Color(0,0,0,0), false,
     Color(255,39,174,96),Color(255,39,174,96), Color(255,99,110,114),Color(255,99,110,114), Color(0,0,0,0),
     Color(255,99,110,114),Color(255,99,110,114),Color(0,0,0,0),Color(255,255,255,255),4,false,
-    Color(255,236,240,241),Color(255,178,190,195),Color(255,178,190,195),Color(255,255,255,255),Color(255,116,185,255),Color(255,210,215,220),Color(255,236,240,241),
+    Color(255,236,240,241),Color(255,214,221,226),Color(255,214,221,226),Color(255,255,255,255),Color(255,116,185,255),Color(255,210,215,220),Color(255,236,240,241),
     L"Segoe UI",L"Segoe UI",true },
   // 1 Neubrutalism
   { L"Neubrutalism",
     Color(255,255,226,75), Color(255,255,226,75), Color(255,0,0,0),3.0f,8, 0,true,8,Color(255,0,0,0), false,
     Color(255,166,255,0),Color(255,166,255,0), Color(255,230,230,230),Color(255,230,230,230), Color(0,0,0,0),
     Color(255,255,255,255),Color(255,255,255,255),Color(255,0,0,0),Color(255,0,0,0),10,true,
-    Color(255,20,20,20),Color(255,70,70,70),Color(255,70,70,70),Color(255,0,0,0),Color(255,20,20,200),Color(255,0,0,0),Color(255,0,0,0),
+    Color(255,20,20,20),Color(255,28,28,28),Color(255,28,28,28),Color(255,0,0,0),Color(255,20,20,200),Color(255,0,0,0),Color(255,0,0,0),
     L"Segoe UI Black",L"Segoe UI Semibold",true },
   // 2 Brutalist
   { L"Brutalist",
     Color(255,12,12,12), Color(255,12,12,12), Color(255,240,240,240),2.0f,0, 0,false,0,Color(0,0,0,0), false,
     Color(255,0,255,102),Color(255,0,255,102), Color(255,40,40,40),Color(255,40,40,40), Color(0,0,0,0),
     Color(255,12,12,12),Color(255,12,12,12),Color(255,240,240,240),Color(255,240,240,240),0,false,
-    Color(255,240,240,240),Color(255,160,160,160),Color(255,160,160,160),Color(255,0,0,0),Color(255,0,255,102),Color(255,240,240,240),Color(255,240,240,240),
+    Color(255,240,240,240),Color(255,206,206,206),Color(255,206,206,206),Color(255,0,0,0),Color(255,0,255,102),Color(255,240,240,240),Color(255,240,240,240),
     L"Consolas",L"Consolas",true },
   // 3 Material
   { L"Material",
     Color(255,24,24,26), Color(255,18,18,20), Color(40,255,255,255),0.0f,10, 18,false,0,Color(0,0,0,0), false,
     Color(255,0,230,118),Color(255,0,190,100), Color(255,66,66,72),Color(255,48,48,54), Color(120,0,230,118),
     Color(255,46,46,52),Color(255,40,40,46),Color(50,255,255,255),Color(255,18,18,20),8,false,
-    Color(255,240,240,244),Color(255,160,164,172),Color(255,150,154,164),Color(255,18,18,20),Color(255,0,230,170),Color(255,210,212,218),Color(255,0,230,118),
+    Color(255,240,240,244),Color(255,206,210,218),Color(255,202,206,214),Color(255,18,18,20),Color(255,0,230,170),Color(255,210,212,218),Color(255,0,230,118),
     L"Segoe UI",L"Segoe UI",true },
 };
 static const int NTHEMES = sizeof(THEMES)/sizeof(THEMES[0]);
@@ -299,6 +299,23 @@ static const wchar_t *PERFLABEL[NLANG] = {
   L"Performa terbaik saat aktif",
   L"\ucf1c\uc838 \uc788\uc744 \ub54c \ucd5c\uace0 \uc131\ub2a5",
 };
+static const wchar_t *UPDREADY[NLANG] = {
+  L"Update downloaded \u2014 it installs next time you open the app.",
+  L"\u0627\u062a\u0646\u0632\u0651\u0644 \u062a\u062d\u062f\u064a\u062b \u2014 \u0647\u064a\u062a\u062b\u0628\u0651\u062a \u0623\u0648\u0644 \u0645\u0627 \u062a\u0641\u062a\u062d \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062c \u062a\u0627\u0646\u064a.",
+  L"\u062a\u0645 \u062a\u0646\u0632\u064a\u0644 \u062a\u062d\u062f\u064a\u062b \u2014 \u0633\u064f\u062b\u0628\u0651\u062a \u0639\u0646\u062f \u0641\u062a\u062d \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0641\u064a \u0627\u0644\u0645\u0631\u0629 \u0627\u0644\u0642\u0627\u062f\u0645\u0629.",
+  L"Actualizaci\u00f3n descargada: se instalar\u00e1 la pr\u00f3xima vez que abras la app.",
+  L"Mise \u00e0 jour t\u00e9l\u00e9charg\u00e9e : elle s'installera au prochain lancement.",
+  L"Update heruntergeladen \u2013 es wird beim n\u00e4chsten Start installiert.",
+  L"Atualiza\u00e7\u00e3o baixada \u2014 ser\u00e1 instalada na pr\u00f3xima vez que abrir o app.",
+  L"\u041e\u0431\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u0435 \u0437\u0430\u0433\u0440\u0443\u0436\u0435\u043d\u043e \u2014 \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u0441\u044f \u043f\u0440\u0438 \u0441\u043b\u0435\u0434\u0443\u044e\u0449\u0435\u043c \u0437\u0430\u043f\u0443\u0441\u043a\u0435.",
+  L"G\u00fcncelleme indirildi \u2014 uygulamay\u0131 bir sonraki a\u00e7\u0131\u015f\u0131n\u0131zda kurulacak.",
+  L"\u66f4\u65b0\u5df2\u4e0b\u8f7d \u2014 \u4e0b\u6b21\u6253\u5f00\u5e94\u7528\u65f6\u5b89\u88c5\u3002",
+  L"\u66f4\u65b0\u3092\u30c0\u30a6\u30f3\u30ed\u30fc\u30c9\u3057\u307e\u3057\u305f \u2014 \u6b21\u56de\u8d77\u52d5\u6642\u306b\u30a4\u30f3\u30b9\u30c8\u30fc\u30eb\u3055\u308c\u307e\u3059\u3002",
+  L"\u0905\u092a\u0921\u0947\u091f \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0939\u094b \u0917\u092f\u093e \u2014 \u0905\u0917\u0932\u0940 \u092c\u093e\u0930 \u0910\u092a \u0916\u094b\u0932\u0928\u0947 \u092a\u0930 \u0907\u0902\u0938\u094d\u091f\u0949\u0932 \u0939\u094b\u0917\u093e\u0964",
+  L"Aggiornamento scaricato: verr\u00e0 installato al prossimo avvio.",
+  L"Pembaruan diunduh \u2014 akan dipasang saat Anda membuka aplikasi lagi.",
+  L"\uc5c5\ub370\uc774\ud2b8 \ub2e4\uc6b4\ub85c\ub4dc\ub428 \u2014 \ub2e4\uc74c\uc5d0 \uc571\uc744 \uc5f4 \ub54c \uc124\uce58\ub429\ub2c8\ub2e4.",
+};
 static int g_lang = 0; static bool g_rtl = false;
 #define T(i) (STR[g_lang][i])
 
@@ -420,6 +437,12 @@ static BOOL json_str(const char*j,const char*key,wchar_t*out,int cap){
     int n=0; while(*p&&*p!='\"'&&*p!=','&&*p!='}'&&n<cap-1) out[n++]=(wchar_t)(unsigned char)*p++; out[n]=0;
     while(n>0&&out[n-1]==' ')out[--n]=0; return n>0;
 }
+static void pending_path(wchar_t*out){ GetTempPathW(MAX_PATH,out); lstrcatW(out,L"VirtualLaptopChargerUpdate.exe"); }
+static void tray_balloon(const wchar_t*txt){
+    nid.uFlags|=NIF_INFO; lstrcpynW(nid.szInfo,txt,256); lstrcpynW(nid.szInfoTitle,APP_TITLE,64);
+    nid.dwInfoFlags=NIIF_INFO; Shell_NotifyIconW(NIM_MODIFY,&nid); nid.uFlags&=~NIF_INFO;
+}
+// manual=TRUE: user clicked, interactive. manual=FALSE: silent background check -> download + verify + stage.
 static void check_updates(BOOL manual){
     wchar_t murl[512]; GetPrivateProfileStringW(L"Update",L"ManifestUrl",L"https://raw.githubusercontent.com/ahmadadelz1/fake-charger/main/version.json",murl,512,g_ini);
     if(!murl[0]){ if(manual) MessageBoxW(hMain,T(S_UNONE),APP_TITLE,MBF(MB_ICONINFORMATION)); return; }
@@ -427,20 +450,51 @@ static void check_updates(BOOL manual){
     wchar_t ver[64],url[512],sha[128]={0};
     if(!json_str(buf,"version",ver,64)||!json_str(buf,"url",url,512)){ if(manual) MessageBoxW(hMain,T(S_UBAD),APP_TITLE,MBF(MB_ICONWARNING)); return; }
     json_str(buf,"sha256",sha,128);
-    if(parse_ver(ver)<=APP_VERNUM){ if(manual) MessageBoxW(hMain,T(S_ULATEST),APP_TITLE,MBF(MB_ICONINFORMATION)); return; }
+    if(parse_ver(ver)<=APP_VERNUM){ if(manual) MessageBoxW(hMain,T(S_ULATEST),APP_TITLE,MBF(MB_ICONINFORMATION));
+        else WritePrivateProfileStringW(L"Update",L"PendingVer",NULL,g_ini); return; }
+    wchar_t path[MAX_PATH]; pending_path(path);
+    if(!manual){                                   // silent: download in the background, stage for next launch
+        wchar_t pv[64]; GetPrivateProfileStringW(L"Update",L"PendingVer",L"",pv,64,g_ini);
+        if(!lstrcmpW(pv,ver)){ wchar_t got[80]; if(sha256_file(path,got)&&(!sha[0]||!lstrcmpiW(got,sha))) return; } // already have it
+        if(!http_get_file(url,path)) return;                                   // offline / failed -> quiet
+        if(sha[0]){ wchar_t got[80]; if(!sha256_file(path,got)||lstrcmpiW(got,sha)){ DeleteFileW(path); return; } }
+        WritePrivateProfileStringW(L"Update",L"PendingVer",ver,g_ini);
+        WritePrivateProfileStringW(L"Update",L"PendingSha",sha,g_ini);
+        tray_balloon(UPDREADY[g_lang]);                                        // non-blocking "ready" note
+        return;
+    }
     wchar_t msg[320]; wsprintfW(msg,T(S_UAVAIL),ver);
     if(MessageBoxW(hMain,msg,APP_TITLE,MBF(MB_YESNO|MB_ICONQUESTION))!=IDYES) return;
-    wchar_t tmp[MAX_PATH]; GetTempPathW(MAX_PATH,tmp); lstrcatW(tmp,L"VirtualLaptopChargerSetup-update.exe");
-    if(!http_get_file(url,tmp)){ MessageBoxW(hMain,T(S_UDLFAIL),APP_TITLE,MBF(MB_ICONERROR)); return; }
-    if(sha[0]){ wchar_t got[80]; if(!sha256_file(tmp,got)||lstrcmpiW(got,sha)!=0){ DeleteFileW(tmp);
+    if(!http_get_file(url,path)){ MessageBoxW(hMain,T(S_UDLFAIL),APP_TITLE,MBF(MB_ICONERROR)); return; }
+    if(sha[0]){ wchar_t got[80]; if(!sha256_file(path,got)||lstrcmpiW(got,sha)!=0){ DeleteFileW(path);
         MessageBoxW(hMain,T(S_UBADHASH),APP_TITLE,MBF(MB_ICONERROR)); return; } }
-    ShellExecuteW(NULL,L"open",tmp,NULL,NULL,SW_SHOWNORMAL);   // installer handles stopping/replacing
+    ShellExecuteW(NULL,L"open",path,NULL,NULL,SW_SHOWNORMAL);   // installer handles stopping/replacing
     DestroyWindow(hMain);
 }
 static DWORD WINAPI update_thread(LPVOID p){ check_updates((BOOL)(UINT_PTR)p); return 0; }
+// at launch: if a verified newer installer is staged, run it silently and exit; else clean up. returns TRUE if launching.
+static BOOL apply_pending_update(void){
+    wchar_t pv[64]; GetPrivateProfileStringW(L"Update",L"PendingVer",L"",pv,64,g_ini);
+    if(!pv[0]) return FALSE;
+    wchar_t path[MAX_PATH]; pending_path(path);
+    if(parse_ver(pv)>APP_VERNUM){
+        wchar_t sha[128]; GetPrivateProfileStringW(L"Update",L"PendingSha",L"",sha,128,g_ini);
+        wchar_t got[80];
+        if(GetFileAttributesW(path)!=INVALID_FILE_ATTRIBUTES && sha256_file(path,got) && (!sha[0]||!lstrcmpiW(got,sha))){
+            ShellExecuteW(NULL,L"open",path,L"/S",NULL,SW_SHOWNORMAL);   // silent install; installer relaunches the app
+            return TRUE;
+        }
+        WritePrivateProfileStringW(L"Update",L"PendingVer",NULL,g_ini);      // corrupt/missing -> re-download later
+        return FALSE;
+    }
+    WritePrivateProfileStringW(L"Update",L"PendingVer",NULL,g_ini);          // already up to date -> clean up
+    WritePrivateProfileStringW(L"Update",L"PendingSha",NULL,g_ini);
+    DeleteFileW(path);
+    return FALSE;
+}
 
 // ---------- rendering ----------
-static const int PAD=20, PW=384, PH=376, ROWH=30;
+static const int PAD=20, PW=384, PH=400, ROWH=30;
 static void roundRect(GraphicsPath&p,Rect r,int d){ p.Reset(); if(d<1){p.AddRectangle(r);p.CloseFigure();return;}
     if(d>r.Width)d=r.Width; if(d>r.Height)d=r.Height;
     p.AddArc(r.X,r.Y,d,d,180,90); p.AddArc(r.X+r.Width-d,r.Y,d,d,270,90);
@@ -489,13 +543,12 @@ static void render(void){
         if(t.borderW>0){ Pen bd(t.border,t.borderW*S(1)); g.DrawPath(&bd,&pp); }
 
         int cx=S(PAD)+S(18), cw=S(PW)-S(36);
-        Font fTitle(FF(t.fMain),(REAL)S(13),FontStyleBold,UnitPixel);
-        Font fVer(FF(t.fMain),(REAL)S(9),FontStyleRegular,UnitPixel);
-        Font fBig(FF(t.fBtn),(REAL)S(15),t.bold?FontStyleBold:FontStyleRegular,UnitPixel);
-        Font fBody(FF(t.fMain),(REAL)S(11),FontStyleRegular,UnitPixel);
-        Font fSmall(FF(t.fMain),(REAL)S(10),FontStyleRegular,UnitPixel);
-        Font fBtn(FF(t.fBtn),(REAL)S(10),t.bold?FontStyleBold:FontStyleRegular,UnitPixel);
-        Font fLink(FF(t.fMain),(REAL)S(10),FontStyleUnderline,UnitPixel);
+        Font fTitle(FF(t.fMain),(REAL)S(15),FontStyleBold,UnitPixel);
+        Font fVer(FF(t.fMain),(REAL)S(10),FontStyleRegular,UnitPixel);
+        Font fBig(FF(t.fBtn),(REAL)S(16),t.bold?FontStyleBold:FontStyleRegular,UnitPixel);
+        Font fBody(FF(t.fMain),(REAL)S(13),FontStyleRegular,UnitPixel);
+        Font fBtn(FF(t.fBtn),(REAL)S(12),t.bold?FontStyleBold:FontStyleRegular,UnitPixel);
+        Font fLink(FF(t.fMain),(REAL)S(12),FontStyleUnderline,UnitPixel);
 
         int y=S(PAD)+S(14);
         text(g,APP_TITLE,fTitle,t.titleCol,cx,y,cw-S(26),StringAlignmentNear);
@@ -516,17 +569,17 @@ static void render(void){
         { wchar_t pt[160]; if(on) wsprintfW(pt,L"\u26A1  %s",T(S_TOGON)); else lstrcpyW(pt,T(S_TOGOFF));
           center(g, pt, fBig, t.onText, pill); }
 
-        int sy=S(PAD)+S(110);
-        if(on){ text(g,T(S_ON1),fBody,t.textMain,cx,sy,cw,StringAlignmentNear);
-            wchar_t b[160]; wsprintfW(b,T(S_ON2),g_state->hits); text(g,b,fSmall,t.textMuted,cx,sy+S(20),cw,StringAlignmentNear); }
-        else { text(g,T(S_OFF1),fBody,t.textMain,cx,sy,cw,StringAlignmentNear);
-            text(g,T(S_OFF2),fSmall,t.textMuted,cx,sy+S(20),cw,StringAlignmentNear); }
         SYSTEM_POWER_STATUS ps; GetSystemPowerStatus(&ps); wchar_t rb[200];
         wsprintfW(rb,T(S_REAL),ps.ACLineStatus==1?T(S_AC):T(S_BAT),ps.BatteryLifePercent==255?0:ps.BatteryLifePercent);
-        text(g,rb,fSmall,t.textReal,cx,sy+S(42),cw,StringAlignmentNear);
+        int sy=S(PAD)+S(110);
+        if(on){ text(g,T(S_ON1),fBody,t.textMain,cx,sy,cw,StringAlignmentNear);
+            text(g,rb,fBody,t.textReal,cx,sy+S(26),cw,StringAlignmentNear); }
+        else { text(g,T(S_OFF1),fBody,t.textMain,cx,sy,cw,StringAlignmentNear);
+            text(g,T(S_OFF2),fBody,t.textMuted,cx,sy+S(26),cw,StringAlignmentNear);
+            text(g,rb,fBody,t.textReal,cx,sy+S(52),cw,StringAlignmentNear); }
 
         // "Best performance" option checkbox
-        int cy=S(PAD)+S(172), bs=S(16);
+        int cy=S(PAD)+S(188), bs=S(18);
         int bx = g_rtl ? (cx+cw-bs) : cx;
         rcPerf={cx,cy-S(3),cx+cw,cy+bs+S(5)};
         { GraphicsPath cbp; roundRect(cbp,Rect(bx,cy,bs,bs),S(3));
@@ -537,7 +590,7 @@ static void render(void){
           text(g,PERFLABEL[g_lang],fBody,t.textMain,lx,cy-S(1),cw-bs-S(8),StringAlignmentNear); }
 
         // buttons: row1 [Themes][Language], row2 [Check for updates], row3 [Request feature or assistance]
-        int r1=S(PAD)+S(204), bh=S(30), gap=S(10), bw=(cw-gap)/2;
+        int r1=S(PAD)+S(222), bh=S(32), gap=S(10), bw=(cw-gap)/2;
         rcThemes={cx,r1,cx+bw,r1+bh}; rcLang={cx+bw+gap,r1,cx+cw,r1+bh};
         draw_button(g,t,Rect(cx,r1,bw,bh),T(S_THEMES),fBtn);
         draw_button(g,t,Rect(cx+bw+gap,r1,bw,bh),T(S_LANG),fBtn);
@@ -645,6 +698,7 @@ int WINAPI wWinMain(HINSTANCE hi,HINSTANCE p,LPWSTR cmd,int show){
     if(GetLastError()==ERROR_ALREADY_EXISTS){ HWND ex=FindWindowW(L"VirtualLaptopChargerGlass",NULL); if(ex){ShowWindow(ex,SW_SHOW);SetForegroundWindow(ex);} return 0; }
     GetModuleFileNameW(NULL,g_dir,MAX_PATH); *wcsrchr(g_dir,L'\\')=0; wsprintfW(g_ini,L"%s\\VirtualLaptopCharger.ini",g_dir);
 
+    if(apply_pending_update()) return 0;      // a verified update is staged -> install it silently and exit
     g_lang=GetPrivateProfileIntW(L"App",L"Lang",0,g_ini); if(g_lang<0||g_lang>=NLANG)g_lang=0; g_rtl=LANG_RTL[g_lang];
     g_state=create_state(); if(!g_state){ MessageBoxW(NULL,T(S_ESTATE),APP_TITLE,MBF(MB_ICONERROR)); return 1; }
     g_state->enabled=1;                       // always start ON (global)

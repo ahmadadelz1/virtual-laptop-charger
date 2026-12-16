@@ -6,11 +6,11 @@ Unicode true
 !define HELPER    "VirtualLaptopChargerHelper32.exe"
 !define TASKNAME  "VirtualLaptopCharger"
 !define COMPANY   "Dr Ahmad Adel"
-!define VERSION   "6.5.0"
+!define VERSION   "6.6.0"
 !define UNKEY     "Software\Microsoft\Windows\CurrentVersion\Uninstall\${TASKNAME}"
 !define UNEXE     "Uninstall-VirtualLaptopCharger.exe"
 Name "${APPNAME}"
-OutFile "VirtualLaptopChargerSetup-v6.5.exe"
+OutFile "VirtualLaptopChargerSetup-v6.6.exe"
 InstallDir "$PROGRAMFILES64\Virtual Laptop Charger"
 InstallDirRegKey HKLM "Software\${TASKNAME}" "InstallDir"
 RequestExecutionLevel admin
@@ -223,6 +223,11 @@ Section "Install"
       Delete "$R0\CHANGELOG.txt"
       ; remove the old folder only if it is now empty (never the scanner's own folder)
       RMDir "$R0"
+  ${EndIf}
+
+  ; silent (/S) install = a background auto-update: relaunch the app to the tray
+  ${If} ${Silent}
+    Exec '"$INSTDIR\${APPEXE}" /tray'
   ${EndIf}
 
   IfRebootFlag 0 +2
