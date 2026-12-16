@@ -26,6 +26,7 @@ static const wchar_t *kSkip[] = {
     L"StartMenuExperienceHost.exe", L"SearchHost.exe", L"SearchApp.exe",
     L"TextInputHost.exe", L"ApplicationFrameHost.exe", L"SystemSettings.exe",
     L"LockApp.exe", L"dllhost.exe", L"spoolsv.exe", L"audiodg.exe",
+    L"VirtualLaptopCharger.exe", L"VirtualLaptopChargerHelper32.exe",
     L"FakeCharger.exe", L"FakeChargerHelper32.exe", NULL
 };
 static int should_skip(const wchar_t *exe) {

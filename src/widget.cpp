@@ -6,6 +6,7 @@
 #include <windowsx.h>
 #include <wininet.h>
 #include <wincrypt.h>
+#include <powrprof.h>
 #include <string.h>
 #include <stdio.h>
 #include <gdiplus.h>
@@ -13,12 +14,12 @@
 using namespace Gdiplus;
 
 #define APP_TITLE   L"Virtual Laptop Charger"
-#define APP_VER     L"v6.3"
-#define APP_VERNUM  60300               // 6.0.0  -> major*10000+minor*100+patch
+#define APP_VER     L"v6.4"
+#define APP_VERNUM  60400               // 6.0.0  -> major*10000+minor*100+patch
 #define CREDIT_TEXT L"Developed by Dr Ahmad Adel"
 #define CREDIT_URL  L"https://www.facebook.com/AhmadAdelZ1/"
 #define WA_PHONE    L"201000225717"
-#define TASK_NAME   L"FakeCharger"
+#define TASK_NAME   L"VirtualLaptopCharger"
 #define WM_TRAY     (WM_APP + 1)
 #define TIMER_TICK  1
 #define IM_TOGGLE 2001
@@ -335,17 +336,46 @@ static void tray_update(void){
     Shell_NotifyIconW(NIM_MODIFY,&nid);
 }
 
+// ---------- Windows power plan (Best performance while active) ----------
+// High Performance plan GUID, and the Win10/11 "Best performance" power-mode overlay GUID.
+static const GUID GUID_HIGH_PERF   = {0x8c5e7fda,0xe8bf,0x4a96,{0x9a,0x85,0xa6,0xe2,0x3a,0x8c,0x63,0x5c}};
+static const GUID GUID_BEST_PERF_OV= {0xded574b5,0x45a0,0x4f42,{0x87,0x37,0x46,0x34,0x5c,0x09,0xc2,0x38}};
+typedef DWORD (WINAPI *PGetOverlay_t)(GUID*);
+typedef DWORD (WINAPI *PSetOverlay_t)(GUID);
+static GUID  g_prevScheme; static BOOL g_prevSchemeOK=FALSE;
+static GUID  g_prevOverlay; static BOOL g_prevOverlayOK=FALSE;
+static BOOL  g_perfActive=FALSE;
+static void perf_on(void){
+    if(g_perfActive) return;
+    GUID*cur=NULL;
+    if(PowerGetActiveScheme(NULL,&cur)==ERROR_SUCCESS && cur){ g_prevScheme=*cur; g_prevSchemeOK=TRUE; LocalFree(cur); }
+    PowerSetActiveScheme(NULL,&GUID_HIGH_PERF);
+    HMODULE pp=GetModuleHandleW(L"powrprof.dll"); if(!pp) pp=LoadLibraryW(L"powrprof.dll");
+    if(pp){ PGetOverlay_t gg=(PGetOverlay_t)GetProcAddress(pp,"PowerGetEffectiveOverlayScheme");
+        PSetOverlay_t ss=(PSetOverlay_t)GetProcAddress(pp,"PowerSetActiveOverlayScheme");
+        if(gg){ GUID ov; if(gg(&ov)==ERROR_SUCCESS){ g_prevOverlay=ov; g_prevOverlayOK=TRUE; } }
+        if(ss) ss(GUID_BEST_PERF_OV); }
+    g_perfActive=TRUE;
+}
+static void perf_restore(void){
+    if(!g_perfActive) return;
+    if(g_prevSchemeOK) PowerSetActiveScheme(NULL,(GUID*)&g_prevScheme);
+    if(g_prevOverlayOK){ HMODULE pp=GetModuleHandleW(L"powrprof.dll");
+        if(pp){ PSetOverlay_t ss=(PSetOverlay_t)GetProcAddress(pp,"PowerSetActiveOverlayScheme"); if(ss) ss(g_prevOverlay); } }
+    g_perfActive=FALSE;
+}
+
 // ---------- OTA updater ----------
 static int parse_ver(const wchar_t*s){ int a=0,b=0,c=0; while(*s&&(*s<L'0'||*s>L'9'))s++; swscanf(s,L"%d.%d.%d",&a,&b,&c); return a*10000+b*100+c; }
 static BOOL http_get_text(const wchar_t*url,char*buf,int cap){
-    HINTERNET s=InternetOpenW(L"FakeCharger",INTERNET_OPEN_TYPE_PRECONFIG,NULL,NULL,0); if(!s) return FALSE;
+    HINTERNET s=InternetOpenW(L"VirtualLaptopCharger",INTERNET_OPEN_TYPE_PRECONFIG,NULL,NULL,0); if(!s) return FALSE;
     HINTERNET u=InternetOpenUrlW(s,url,NULL,0,INTERNET_FLAG_RELOAD|INTERNET_FLAG_NO_CACHE_WRITE|INTERNET_FLAG_SECURE,0);
     BOOL ok=FALSE; int n=0; DWORD r=0;
     if(u){ while(n<cap-1&&InternetReadFile(u,buf+n,cap-1-n,&r)&&r){ n+=r; } buf[n]=0; ok=(n>0); InternetCloseHandle(u);} 
     InternetCloseHandle(s); return ok;
 }
 static BOOL http_get_file(const wchar_t*url,const wchar_t*path){
-    HINTERNET s=InternetOpenW(L"FakeCharger",INTERNET_OPEN_TYPE_PRECONFIG,NULL,NULL,0); if(!s) return FALSE;
+    HINTERNET s=InternetOpenW(L"VirtualLaptopCharger",INTERNET_OPEN_TYPE_PRECONFIG,NULL,NULL,0); if(!s) return FALSE;
     HINTERNET u=InternetOpenUrlW(s,url,NULL,0,INTERNET_FLAG_RELOAD|INTERNET_FLAG_NO_CACHE_WRITE|INTERNET_FLAG_SECURE,0);
     BOOL ok=FALSE;
     if(u){ HANDLE f=CreateFileW(path,GENERIC_WRITE,0,NULL,CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,NULL);
@@ -380,7 +410,7 @@ static void check_updates(BOOL manual){
     if(parse_ver(ver)<=APP_VERNUM){ if(manual) MessageBoxW(hMain,T(S_ULATEST),APP_TITLE,MBF(MB_ICONINFORMATION)); return; }
     wchar_t msg[320]; wsprintfW(msg,T(S_UAVAIL),ver);
     if(MessageBoxW(hMain,msg,APP_TITLE,MBF(MB_YESNO|MB_ICONQUESTION))!=IDYES) return;
-    wchar_t tmp[MAX_PATH]; GetTempPathW(MAX_PATH,tmp); lstrcatW(tmp,L"FakeChargerSetup-update.exe");
+    wchar_t tmp[MAX_PATH]; GetTempPathW(MAX_PATH,tmp); lstrcatW(tmp,L"VirtualLaptopChargerSetup-update.exe");
     if(!http_get_file(url,tmp)){ MessageBoxW(hMain,T(S_UDLFAIL),APP_TITLE,MBF(MB_ICONERROR)); return; }
     if(sha[0]){ wchar_t got[80]; if(!sha256_file(tmp,got)||lstrcmpiW(got,sha)!=0){ DeleteFileW(tmp);
         MessageBoxW(hMain,T(S_UBADHASH),APP_TITLE,MBF(MB_ICONERROR)); return; } }
@@ -499,6 +529,7 @@ static void render(void){
 static void place_window(int x,int y){ SetWindowPos(hMain,HWND_TOPMOST,x,y,S(PW+2*PAD),S(PH+2*PAD),SWP_NOACTIVATE); }
 static void show_window(BOOL s){ ShowWindow(hMain,s?SW_SHOW:SW_HIDE); if(s){ SetForegroundWindow(hMain); render(); } }
 static void do_toggle(void){ InterlockedExchange(&g_state->enabled,!g_state->enabled);
+    if(g_state->enabled) perf_on(); else perf_restore();
     WritePrivateProfileStringW(L"App",L"Enabled",g_state->enabled?L"1":L"0",g_ini); render(); tray_update(); }
 static void do_quit(void){ InterlockedExchange(&g_state->enabled,0); DestroyWindow(hMain); }
 static void set_theme(int i){ g_theme=(i%NTHEMES+NTHEMES)%NTHEMES; wchar_t n[8]; wsprintfW(n,L"%d",g_theme);
@@ -568,7 +599,7 @@ static LRESULT CALLBACK WndProc(HWND h,UINT m,WPARAM w,LPARAM l){
     case WM_EXITSIZEMOVE:{ RECT wr; GetWindowRect(h,&wr); wchar_t n[16];
         wsprintfW(n,L"%ld",wr.left); WritePrivateProfileStringW(L"App",L"X",n,g_ini);
         wsprintfW(n,L"%ld",wr.top);  WritePrivateProfileStringW(L"App",L"Y",n,g_ini); return 0; }
-    case WM_DESTROY: Shell_NotifyIconW(NIM_DELETE,&nid); if(g_remove)g_remove();
+    case WM_DESTROY: perf_restore(); Shell_NotifyIconW(NIM_DELETE,&nid); if(g_remove)g_remove();
         if(g_quitEvt)SetEvent(g_quitEvt); if(g_helper)WaitForSingleObject(g_helper,3000); PostQuitMessage(0); return 0;
     }
     return DefWindowProcW(h,m,w,l);
@@ -577,18 +608,19 @@ static LRESULT CALLBACK WndProc(HWND h,UINT m,WPARAM w,LPARAM l){
 int WINAPI wWinMain(HINSTANCE hi,HINSTANCE p,LPWSTR cmd,int show){
     (void)p; BOOL tray_start=(cmd&&wcsstr(cmd,L"/tray"));
     CreateMutexW(NULL,TRUE,FC_MUTEX_NAME);
-    if(GetLastError()==ERROR_ALREADY_EXISTS){ HWND ex=FindWindowW(L"FakeChargerGlass",NULL); if(ex){ShowWindow(ex,SW_SHOW);SetForegroundWindow(ex);} return 0; }
-    GetModuleFileNameW(NULL,g_dir,MAX_PATH); *wcsrchr(g_dir,L'\\')=0; wsprintfW(g_ini,L"%s\\FakeCharger.ini",g_dir);
+    if(GetLastError()==ERROR_ALREADY_EXISTS){ HWND ex=FindWindowW(L"VirtualLaptopChargerGlass",NULL); if(ex){ShowWindow(ex,SW_SHOW);SetForegroundWindow(ex);} return 0; }
+    GetModuleFileNameW(NULL,g_dir,MAX_PATH); *wcsrchr(g_dir,L'\\')=0; wsprintfW(g_ini,L"%s\\VirtualLaptopCharger.ini",g_dir);
 
     g_lang=GetPrivateProfileIntW(L"App",L"Lang",0,g_ini); if(g_lang<0||g_lang>=NLANG)g_lang=0; g_rtl=LANG_RTL[g_lang];
     g_state=create_state(); if(!g_state){ MessageBoxW(NULL,T(S_ESTATE),APP_TITLE,MBF(MB_ICONERROR)); return 1; }
     g_state->enabled=1;                       // always start ON (global)
+    perf_on();                                // starts ON -> switch to Best performance now
     g_theme=GetPrivateProfileIntW(L"App",L"Theme",0,g_ini); if(g_theme<0||g_theme>=NTHEMES)g_theme=0;
 
-    wchar_t dll[MAX_PATH]; wsprintfW(dll,L"%s\\FakeChargerHook64.dll",g_dir); g_dll=LoadLibraryW(dll); BOOL ok64=FALSE;
+    wchar_t dll[MAX_PATH]; wsprintfW(dll,L"%s\\VirtualLaptopChargerHook64.dll",g_dir); g_dll=LoadLibraryW(dll); BOOL ok64=FALSE;
     if(g_dll){ FcInstall_t inst=(FcInstall_t)GetProcAddress(g_dll,"FcInstallHook"); g_remove=(FcRemove_t)GetProcAddress(g_dll,"FcRemoveHook"); if(inst)ok64=inst(); }
     g_quitEvt=CreateEventW(NULL,TRUE,FALSE,FC_QUIT_EVENT);
-    wchar_t hp[MAX_PATH]; wsprintfW(hp,L"%s\\FakeChargerHelper32.exe",g_dir);
+    wchar_t hp[MAX_PATH]; wsprintfW(hp,L"%s\\VirtualLaptopChargerHelper32.exe",g_dir);
     STARTUPINFOW si={sizeof si}; PROCESS_INFORMATION pi;
     if(CreateProcessW(hp,NULL,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&si,&pi)){ g_helper=pi.hProcess; CloseHandle(pi.hThread); }
     if(!ok64) MessageBoxW(NULL,T(S_EHOOK),APP_TITLE,MBF(MB_ICONWARNING));
@@ -596,7 +628,7 @@ int WINAPI wWinMain(HINSTANCE hi,HINSTANCE p,LPWSTR cmd,int show){
     GdiplusStartupInput gi; GdiplusStartup(&g_gdip,&gi,NULL);
     icoOn=(HICON)LoadImageW(hi,MAKEINTRESOURCEW(1),IMAGE_ICON,0,0,LR_DEFAULTSIZE);
     icoOff=(HICON)LoadImageW(hi,MAKEINTRESOURCEW(2),IMAGE_ICON,0,0,LR_DEFAULTSIZE);
-    WNDCLASSW wc={0}; wc.lpfnWndProc=WndProc; wc.hInstance=hi; wc.lpszClassName=L"FakeChargerGlass";
+    WNDCLASSW wc={0}; wc.lpfnWndProc=WndProc; wc.hInstance=hi; wc.lpszClassName=L"VirtualLaptopChargerGlass";
     wc.hCursor=LoadCursor(NULL,IDC_ARROW); wc.hIcon=icoOn; RegisterClassW(&wc);
     hMain=CreateWindowExW(WS_EX_LAYERED|WS_EX_TOOLWINDOW|WS_EX_TOPMOST,wc.lpszClassName,APP_TITLE,WS_POPUP,0,0,10,10,NULL,NULL,hi,NULL);
     { HDC dc=GetDC(hMain); g_dpi=GetDeviceCaps(dc,LOGPIXELSY); ReleaseDC(hMain,dc); }

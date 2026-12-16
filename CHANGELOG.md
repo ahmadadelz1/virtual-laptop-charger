@@ -1,16 +1,26 @@
 Virtual Laptop Charger - changelog
 ==================================
 
-v6.3  (2026-12-16)  - current
-  - Renamed the app to "Virtual Laptop Charger" (window, tray, installer, shortcuts, docs).
-    Internal file names and the startup task are unchanged, so it upgrades v6.2 in place and
-    updates keep working.
-  - Languages: a new "Language" button. English (default), then Arabic in two forms -
-    Egyptian (عربي مصري) and Modern Standard (عربي فصحى), both right-to-left - plus Spanish,
-    French, German, Portuguese, Russian, Turkish, Chinese, Japanese, Hindi, Italian,
-    Indonesian and Korean. Every visible string is translated (window, tray, dialogs, support).
-    The choice is saved and the WhatsApp message follows the language. Non-Latin scripts use a
-    matching system font and the layout stays DPI-safe.
+v6.4  (2026-12-16)  - current
+  - Full disassociation from the scanner: the app now installs into its OWN folder
+    (C:\Program Files\Virtual Laptop Charger), not the scanner's 3dscanner folder. Upgrading
+    from v6.2/v6.3 migrates it out of 3dscanner, keeps your settings, and leaves the scanner's
+    own files untouched.
+  - Renamed every file to Virtual Laptop Charger: VirtualLaptopCharger.exe, the hook DLLs and
+    the helper. Shortcuts, the startup task, the updater and the uninstaller all match.
+  - Best performance: while the fake is ON, Windows switches to the High Performance plan (and
+    the "Best performance" power mode where available); your previous setting is restored when
+    you turn it off or quit.
+  - Fakes only the plugged-in (AC) state - never the battery percentage.
+  - Uninstaller now also removes your saved settings and the startup task.
+  - Hardened docs for public use: honest limits, a safety/legitimate-use note, a no-telemetry
+    statement, SmartScreen/antivirus guidance, and code-signing options.
+
+v6.3  (2026-12-16)
+  - Renamed the app to "Virtual Laptop Charger".
+  - Languages: a "Language" button. English (default), Arabic in two forms (Egyptian + Modern
+    Standard, both RTL), plus Spanish, French, German, Portuguese, Russian, Turkish, Chinese,
+    Japanese, Hindi, Italian, Indonesian, Korean. Every visible string translated; choice saved.
 
 v6.2  (2026-12-16)
   - Themes trimmed to four: Flat (default), Neubrutalism, Brutalist, Material.
@@ -28,7 +38,7 @@ v6.0  (2026-12-16)
   - Support: "Request feature or assistance" opens a WhatsApp chat (wa.me) with a prefilled
     message.
   - Over-the-air updates: checks a version manifest, downloads the new installer, verifies it
-    with SHA-256, and runs it. Needs a public download location configured once.
+    with SHA-256, and runs it.
 
 v5.0  Dark Glassmorphism UI.
 v4.2  Installer-only; safe replace of the in-use hook DLL on (re)install.

@@ -47,7 +47,10 @@ This repository. Updates now fly straight from here to the app, over the air. �
 Trimmed the theme buffet down to four sharp looks: **Flat** (default), **Neubrutalism**, **Brutalist**, **Material**.
 
 **v6.3 — "Now say it in my language."**
-Added a **Language** button with 15 languages. English is the default, and — because the good doctor asked — **Arabic comes second, twice**: عربي مصري (Egyptian) and عربي فصحى (Modern Standard), both properly right-to-left, with a font that actually draws the letters. Then a world tour: Spanish, French, German, Portuguese, Russian, Turkish, Chinese, Japanese, Hindi, Italian, Indonesian, Korean. Every word in the app is translated — buttons, tray, dialogs, even the WhatsApp greeting. (Along the way we discovered that `\x00E7` quietly eats the next letter if it happens to be a hex digit, which is how "gerçek" briefly became gibberish. We switched every escape to the well-behaved `ç` kind. The app no longer speaks in tongues unless you ask it to.) And the whole thing was renamed to **Virtual Laptop Charger** — same internals, so your v6.2 install just upgrades in place.
+Added a **Language** button with 15 languages. English is the default, and — because the good doctor asked — **Arabic comes second, twice**: عربي مصري (Egyptian) and عربي فصحى (Modern Standard), both properly right-to-left, with a font that actually draws the letters. Then a world tour: Spanish, French, German, Portuguese, Russian, Turkish, Chinese, Japanese, Hindi, Italian, Indonesian, Korean. Every word in the app is translated — buttons, tray, dialogs, even the WhatsApp greeting. (Along the way we discovered that a `\x` escape quietly eats the next letter if it happens to be a hex digit, which is how "gerçek" briefly became gibberish. We switched every escape to the fixed-length kind that stops after four digits. The app no longer speaks in tongues unless you ask it to.) And the whole thing was renamed to **Virtual Laptop Charger** — same internals, so your v6.2 install just upgrades in place.
+
+**v6.4 — "Out of the scanner's house, and faster."**
+Turns out "renamed" wasn't enough: the app was still living in `C:\Program Files\3dscanner` and its files were still called `FakeCharger.*`. So v6.4 **moves out** — it installs into its own `C:\Program Files\Virtual Laptop Charger`, renames every file to `VirtualLaptopCharger.*`, and when it upgrades an old install it carries your settings across, cleans up its old files, and leaves the scanner's own files exactly where they were. It also learned a new trick: while the fake is ON it flips Windows to **Best performance** (and puts it back when you turn it off or quit), so a long scan on battery doesn't get throttled. And it fakes **only** the plugged-in state now — never your real battery percentage.
 
 ## 🧰 What it does
 
@@ -75,21 +78,35 @@ Arabic is laid out right-to-left, and the WhatsApp support message is sent in yo
 2. Unzip it, run the installer, accept the admin prompt, click **Install → Finish**.
 3. If SmartScreen appears: **More info → Run anyway** (it's unsigned, not malware). If antivirus warns, allow it — it flags us only because we load a small helper into other apps, which is literally how the trick works.
 
-It adds a Desktop shortcut and a Start-menu entry, starts with Windows, and sits in the tray.
+It installs into its own folder (`C:\Program Files\Virtual Laptop Charger`), adds a Desktop shortcut and a Start-menu entry, starts with Windows, and sits in the tray. Installing over an older *Fake Charger* build migrates it out of the scanner's folder and keeps your settings.
+
+> **SmartScreen / antivirus:** the app isn't code-signed, so Windows may show *"Windows protected your PC"* → **More info → Run anyway**, and antivirus may warn (it loads a small helper into other apps — that's how the system-wide trick works). To clear these for good, the installer can be **code-signed** with an OV/EV certificate (DigiCert, Sectigo, SSL.com); an **EV** cert clears SmartScreen reputation immediately.
 
 ## 🔄 Auto-updates
 
-The app checks [`version.json`](version.json) in this repo at startup and from the **Check for updates** button. When a newer version is published here, it downloads the installer, **verifies it with SHA-256**, and runs it — safely replacing files even if one is in use.
+Silent and automatic. The app checks [`version.json`](version.json) in this repo at startup and from the **Check for updates** button. When a newer version is published here, it downloads the installer, **verifies it with SHA-256**, and runs it — safely replacing files even if one is in use.
 
 ## 💬 Support
 
 The **Request feature or assistance** button opens a WhatsApp chat with Dr Ahmad Adel.
 
+## 🔐 Privacy
+
+**No telemetry.** The app collects and sends nothing about you or your machine. Its only network use is the update check above (a public GitHub URL) and opening a WhatsApp link when *you* press the support button. It makes no permanent change to Windows beyond its install files, a logon task, and your saved settings — all removed on uninstall.
+
+## 🛡️ Safety & legitimate use
+
+This is for **your own computer**, to run software you're licensed to use that needlessly insists on mains power. It doesn't bypass licensing, security, or copy protection, and it makes no permanent change to Windows. Don't use it to defeat a safety interlock that protects people or hardware. Use it at your own risk.
+
+## ⚡ Best performance
+
+While the fake is ON, Windows is switched to the **High Performance** plan (and the *Best performance* power mode on laptops that have the slider); your previous setting is restored when you turn it off or quit. If the app is force-killed, Windows may stay on High Performance — harmless, just switch it back in **Settings → Power**.
+
 ## ⚠️ Honest limits
 
-- The **taskbar battery icon won't change** — that's drawn by the kernel battery driver, and we *deliberately* leave the Windows shell alone. Apps read the normal power APIs, which we handle.
+- The **taskbar battery icon won't change** — that's drawn by the kernel battery driver, and we *deliberately* leave the Windows shell alone. Apps read the normal power APIs, which we handle. It fakes only the plugged-in state, **not** your battery percentage.
 - It can't affect Windows **services**, **protected processes** (some AV / anti-cheat), or an **elevated** app unless Virtual Laptop Charger is elevated too.
-- The laptop is **genuinely on battery**, so Windows may throttle the CPU/USB — often the real reason a scanner wants the charger. Set Windows power mode to **Best performance** for long jobs.
+- The laptop is **genuinely on battery** — that's why we flip Windows to Best performance while active, to avoid CPU/USB throttling during long jobs.
 - Turning it off makes open apps see the real state immediately; a tiny helper stays loaded (doing nothing) until those apps restart. **Explorer is never touched**, so quitting is clean.
 
 ## 🏗️ Build from source
