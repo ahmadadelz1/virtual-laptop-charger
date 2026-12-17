@@ -14,8 +14,8 @@
 using namespace Gdiplus;
 
 #define APP_TITLE   L"Virtual Laptop Charger"
-#define APP_VER     L"v6.6"
-#define APP_VERNUM  60600               // 6.0.0  -> major*10000+minor*100+patch
+#define APP_VER     L"v6.7"
+#define APP_VERNUM  60700               // 6.0.0  -> major*10000+minor*100+patch
 #define CREDIT_TEXT L"Developed by Dr Ahmad Adel"
 #define CREDIT_URL  L"https://www.facebook.com/AhmadAdelZ1/"
 #define WA_PHONE    L"201000225717"

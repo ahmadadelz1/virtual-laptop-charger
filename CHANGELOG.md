@@ -1,7 +1,12 @@
 Virtual Laptop Charger - changelog
 ==================================
 
-v6.6  (2026-12-16)  - current
+v6.7  (2026-12-17)  - current
+  - New app icon (Dr Ahmad Adel's design): the glossy "AC Power - plugged in" badge, with the
+    black background removed (transparent rounded square) and scaled up. Used for the program
+    icon, window, tray (a dimmed version shows when the fake is OFF), installer and shortcuts.
+
+v6.6  (2026-12-16)
   - Updates now check in the background at every launch and download silently (SHA-256
     verified). A ready update installs by itself the next time you open the app; a small tray
     note says "Update downloaded". No prompts, and it fails quietly when you're offline.

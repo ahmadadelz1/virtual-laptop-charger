@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/icon.png" width="140" alt="Virtual Laptop Charger icon"></p>
+
 # ⚡ Virtual Laptop Charger
 
 **Make Windows apps believe the laptop charger is plugged in — so the app that refuses to run on battery finally shuts up and works.**
