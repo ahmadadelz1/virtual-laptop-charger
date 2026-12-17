@@ -1,7 +1,7 @@
 {
-  "version": "6.7.0",
+  "version": "6.8.0",
   "name": "Virtual Laptop Charger",
-  "url": "https://raw.githubusercontent.com/ahmadadelz1/fake-charger/main/dist/VirtualLaptopChargerSetup-v6.7.exe",
-  "sha256": "ed5518689112dbd099d843415a6e56d342e99c692e8843e40e67aed33cc37e05",
-  "notes": "New app icon (Dr Ahmad Adel's AC-power badge) with transparent background, used for the program, window, tray, installer and shortcuts. A dimmed version marks the tray when the fake is off."
+  "url": "https://raw.githubusercontent.com/ahmadadelz1/fake-charger/main/dist/VirtualLaptopChargerSetup-v6.8.exe",
+  "sha256": "59d6d92da16a61aca78638b4992466fb41e352f201c4a6f9e7ef155b3a40787b",
+  "notes": "Updated app icon to Dr Ahmad Adel's new artwork (white background removed, transparent rounded square, scaled up), used for the program, window, tray, installer and shortcuts."
 }

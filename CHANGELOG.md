@@ -1,7 +1,11 @@
 Virtual Laptop Charger - changelog
 ==================================
 
-v6.7  (2026-12-17)  - current
+v6.8  (2026-12-17)  - current
+  - Updated app icon to Dr Ahmad Adel's new artwork (white background removed, transparent
+    rounded square, scaled up). Applied to the program, window, tray, installer and shortcuts.
+
+v6.7  (2026-12-17)
   - New app icon (Dr Ahmad Adel's design): the glossy "AC Power - plugged in" badge, with the
     black background removed (transparent rounded square) and scaled up. Used for the program
     icon, window, tray (a dimmed version shows when the fake is OFF), installer and shortcuts.
